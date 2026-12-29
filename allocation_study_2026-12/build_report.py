@@ -628,8 +628,8 @@ def render(d):
     H=[]
     H.append(f"<!DOCTYPE html><html><head><meta charset='utf-8'><title>Allocation-Policy Monte-Carlo Study</title><style>{css}</style></head><body>")
     H.append("<h1>Does value-aware allocation beat naive MRP?</h1>")
-    H.append("<div class='sub'>A Monte-Carlo comparison of the Schlangenkraft optimizer against first-come, fair-share, and value-weighted MRP across randomized synthetic plants</div>")
-    H.append("<div class='meta'>Internal technical report &middot; generated 2026-12-24 &middot; engine: Ananke &amp; Moira / Op1 (offline)</div>")
+    H.append("<div class='sub'>A Monte-Carlo comparison of the production allocation optimizer against first-come, fair-share, and value-weighted MRP across randomized synthetic plants</div>")
+    H.append("<div class='meta'>Technical report &middot; generated 2026-12-24 &middot; engine: production allocation optimizer (offline)</div>")
 
     # abstract
     H.append("<div class='abstract'>")
@@ -764,7 +764,7 @@ def render(d):
              "<th class='num'>Opt-profit</th><th class='num'>Opt-units</th><th class='num'>Val-margin</th><th class='num'>Val-revenue</th><th class='num'>MRP-prop</th><th class='num'>MRP-fcfs</th></tr>"
              f"{p2_appendix()}</table>")
 
-    H.append("<div class='foot'>Ananke &amp; Moira &mdash; Schlangenkraft Engine Op1. Offline Monte-Carlo benchmark harness. All figures recomputed from source at build time.</div>")
+    H.append("<div class='foot'>Production allocation optimizer &mdash; offline Monte-Carlo benchmark harness. All figures recomputed from source at build time.</div>")
     H.append("</body></html>")
     return "".join(H)
 
