@@ -1,25 +1,24 @@
-# Production Planning Network Flow Optimizer
+# Production Allocation Optimizer
 
-**A constraint-based planning engine that turns a tangle of orders, inventory, and lead times into an executable production plan — and, crucially, explains *why* every shortfall happens and the single best action to fix it.**
+**A factory gets more orders than it has materials to build. Which orders do you fill — and how do you justify the ones you cut?** This is a planning engine that answers both: it steers scarce materials to the most important demand, and — the part that actually matters on a plant floor — it explains *why* every shortfall happens and the single best thing to do about it, in plain English.
 
-> The full, open-source planning engine — code, documentation, a Monte-Carlo validation study, and a case study. It integrates with ERP / data-warehouse back ends (JD Edwards, Snowflake) for multi-level manufacturing, and also runs fully offline against a built-in synthetic data generator, so you can try it with no data connection. MIT licensed.
+![The optimizer's flow map, with a plain-language root-cause panel on the right](docs/flow-map.png)
+
+*Every finished good (right) is traced back through its sub-assemblies to raw materials (left), color-coded by how fillable it is. Click a short item — here a ravioli that can only be built to 30% — and the right-hand panel explains the cause in plain words: Parmesan is the binding constraint, and 3,087 lb of it is sitting stranded at another plant, so the top fix is to transfer it; cream is supply-bound, spinach and egg are out-competed by other orders.*
 
 ---
 
-## The problem it solves
+## In plain English
 
-Manufacturers run on MRP systems that explode a bill of materials and tell you *what* you're short — but not *why*, and not *what to do about it*. When a plan comes back at 73% fill, a planner is left to reverse-engineer the cause by hand across thousands of work orders, shared ingredients, purchase orders, and expiration dates. So they stop trusting the system and fall back on spreadsheets and gut feel.
+Factories plan production with MRP software. MRP is good at exactly one thing: exploding a bill of materials to tell you *what* you'll run short of. It's bad at the thing a planner actually needs when supply is tight — deciding **which orders to protect when you can't build everything**, and telling you **why** an order fell short and **what to do** about it.
 
-This engine was built to close that gap: produce a demand-prioritized, feasibility-aware plan **and** make it legible enough that a planner trusts it instead of overriding it.
+So planners quietly stop trusting the system, export everything to Excel, and decide by gut. This project is an attempt to fix that:
 
-## What it does
+- It **routes scarce materials to the highest-priority, highest-value demand** instead of first-come-first-served — firm customer orders first, then safety stock, then forecast, on a dial you control.
+- For every order it can't fill, it names the **real reason** — not enough supply, out-competed by a more important order, a purchase order that's too small or arrives too late, or ingredients that expire before they can be used — and the **single highest-impact fix**.
+- You can **test a change before committing to it** — *what if I expedite this PO, move this work order, or transfer stock between plants?* — and it re-solves the entire plan and shows the honest trade-off: dollars gained vs. lost, orders won vs. given up.
 
-- **Multi-level BOM explosion with shared-component contention.** Resolves finished goods down through every sub-assembly and raw material, correctly handling ingredients that multiple products compete for.
-- **Time-phased feasibility.** Respects on-hand inventory, dated purchase-order and work-order arrivals, lead times, batch sizes, and lot expiration (FEFO) across a rolling 90-day horizon.
-- **Demand-prioritized allocation.** When supply can't cover everything, it allocates by a tunable demand priority (firm orders → safety stock → forecast) instead of first-come-first-served.
-- **Plain-language diagnostics — the core differentiator.** For every shortfall it identifies the *specific* root cause (no supply, out-competed by a higher-priority order, a purchase order that's too small or too late, product that expires before it can be used) and names the single most effective corrective action.
-- **What-if analysis.** Re-solves the full plan under changes — expedite a PO, move a work order, transfer stock between plants — and shows the honest downstream effect, including what a cut really costs in lost vs. gained orders.
-- **Interactive supply-chain graph.** A visual map of the production network where feasibility, bottlenecks, and competing demands are visible at a glance.
+That's the whole pitch: a plan a planner will actually trust, because every number on the screen traces back to a cause they can read.
 
 ## How it's different from standard MRP
 
@@ -28,9 +27,26 @@ This engine was built to close that gap: produce a demand-prioritized, feasibili
 | Tells you *what* is short | Tells you *why*, and *what to do* |
 | Plan is a black box; planners override it | Every number traces to a legible cause |
 | First-come allocation | Demand-weighted allocation you can tune |
-| Static run | Live what-if re-solves with honest tradeoffs |
+| Static run | Live what-if re-solves with honest trade-offs |
 
-## Architecture
+## What it does
+
+- **Multi-level BOM explosion with shared-component contention.** Resolves finished goods down through every sub-assembly and raw material, correctly handling ingredients that multiple products compete for.
+- **Time-phased feasibility.** Respects on-hand inventory, dated purchase-order and work-order arrivals, lead times, batch sizes, and lot expiration (FEFO) across a rolling 90-day horizon.
+- **Demand-prioritized allocation.** When supply can't cover everything, it allocates by a tunable demand priority (firm orders → safety stock → forecast) instead of first-come-first-served.
+- **Plain-language diagnostics — the core differentiator.** For every shortfall it identifies the *specific* root cause and names the single most effective corrective action.
+- **What-if analysis.** Re-solves the full plan under changes — expedite a PO, move a work order, transfer stock between plants — and shows the honest downstream effect, including what a cut really costs in lost vs. gained orders.
+- **Interactive supply-chain graph.** A visual map of the production network where feasibility, bottlenecks, and competing demands are visible at a glance.
+
+## Does it actually beat plain MRP? (a validation study)
+
+Included in [`allocation_study_2026-12/`](allocation_study_2026-12/) is a Monte-Carlo study — hundreds of randomized synthetic plants — that benchmarks this optimizer against four naive MRP allocation rules (first-come, fair-share, and value-weighted by revenue and by margin). The short version: the optimizer's advantage is **real but conditional on scarcity** — when materials are ample, allocation policy barely matters; as supply tightens, the optimizer pulls away and converts money-losing schedules into solvent ones. The full write-up with charts is [`Frobozz_Allocation_Study.pdf`](allocation_study_2026-12/Frobozz_Allocation_Study.pdf).
+
+---
+
+# How it works — the technical detail
+
+*Not technical? Everything above is the whole story. The rest is for anyone who wants to see under the hood.*
 
 The system is a pipeline — data in, an executable *and explained* plan out:
 
@@ -62,17 +78,17 @@ The viewer mirrors the solver's final state *exactly* — it never recomputes or
 
 ---
 
-*This describes the approach; the full implementation — the objective formulations, multiplier-update schemes, and diagnostic internals — is in this repository, open source under the MIT license.*
-
 ## What's in this repo
 
 This is the **full source**, open under the MIT license. The engine is data-source-agnostic — point it at a live data warehouse and it runs in full, or run it entirely offline against the built-in synthetic generator with no data connection. What you'll find:
 
-- **`unified_viewer/`** — the engine (`Frobozz OP 1.py`), the Flask service layer (`brain_graphapi.py`), the interactive graph viewer (`graph_viewer.html`), the pre-run control panel, and the offline data generator (`offline_jde_stub.py`).
-- **`allocation_study_2026-12/`** — a Monte-Carlo validation study (hundreds of randomized synthetic plants) benchmarking the optimizer against four naive MRP allocation rules, with the full write-up (`Frobozz_Allocation_Study.pdf`), the raw results, and the scripts that produced them.
-- **`brain/` + `frobozz_brain_app.py`** — a companion network-analysis toolkit (communities, spectral structure, higher-order motifs, lesioning) for studying the production graph.
+- **[`unified_viewer/`](unified_viewer/)** — the engine (`Frobozz OP 1.py`), the Flask service layer (`brain_graphapi.py`), the interactive graph viewer (`graph_viewer.html`), the pre-run control panel, and the offline data generator (`offline_jde_stub.py`).
+- **[`allocation_study_2026-12/`](allocation_study_2026-12/)** — the Monte-Carlo validation study described above: the write-up (`Frobozz_Allocation_Study.pdf`), the raw results, and the scripts that produced them.
+- **[`brain/`](brain/) + `frobozz_brain_app.py`** — a companion network-analysis toolkit (communities, spectral structure, higher-order motifs, lesioning) for studying the production graph.
 - **Documentation and a case study** — `Frobozz_OP_Documentation.pdf` and `Production_Planner_Case_Study.pdf`.
 - **Synthetic data only** — no real company data. The optimizer fabricates its own anonymized test plants via `offline_jde_stub.py`.
+
+> **A note on the `frobozz` / `Frobozz OP` names in the code:** that's an internal project codename, nothing more. The project itself is just the production allocation optimizer described here.
 
 ### Quick start
 
@@ -81,7 +97,7 @@ pip install -r requirements.txt
 python frobozz_brain_app.py        # then choose the OFFLINE test-data option
 ```
 
-No data-warehouse connection is required — offline mode fabricates a realistic multi-level plant to run against. (To run LIVE, set your own Snowflake connection targets at the top of `unified_viewer/Frobozz OP 1.py`; the defaults are placeholders.)
+No data-warehouse connection is required — offline mode fabricates a realistic multi-level plant to run against, then opens the interactive viewer at `http://localhost:8791`. (To run LIVE, set your own Snowflake connection targets at the top of `unified_viewer/Frobozz OP 1.py`; the defaults are placeholders.)
 
 ## Tech stack
 
