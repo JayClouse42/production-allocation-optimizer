@@ -2,9 +2,9 @@
 
 **A factory gets more orders than it has materials to build. Which orders do you fill — and how do you justify the ones you cut?** This is a planning engine that answers both: it steers scarce materials to the most important demand, and — the part that actually matters on a plant floor — it explains *why* every shortfall happens and the single best thing to do about it, in plain English.
 
-![The optimizer's flow map, with a plain-language root-cause panel on the right](docs/flow-map.png)
+![Demo: a plant that is 85% filled; clicking a short order reveals its plain-English root cause; applying a fix re-solves the whole plan from 0% to 100%](docs/demo.gif)
 
-*Every finished good (right) is traced back through its sub-assemblies to raw materials (left), color-coded by how fillable it is. Click a short item — here a ravioli that can only be built to 30% — and the right-hand panel explains the cause in plain words: Parmesan is the binding constraint, and 3,087 lb of it is sitting stranded at another plant, so the top fix is to transfer it; cream is supply-bound, spinach and egg are out-competed by other orders.*
+*A short tour: the plant is 85% filled with $247K of orders short → click a shortfall and the panel explains the cause in plain words (an ingredient stranded at another plant; a box out-competed by 25 other orders) → test the fix and the whole plan re-solves, taking that order from 0% to 100% and showing the honest before/after dollars. Everything here runs on synthetic data, live as of the day it was generated.*
 
 ---
 
@@ -75,6 +75,10 @@ The part that makes planners trust it. For every shortfall, the engine runs a **
 
 ### 4. Presentation layer
 The viewer mirrors the solver's final state *exactly* — it never recomputes or second-guesses the engine, so there is no "second model" that can quietly disagree with the plan — and renders it as an interactive graph with plain-language explanations. Every number on screen traces back to a cause.
+
+![The interactive flow map with the plain-language root-cause panel](docs/flow-map.png)
+
+*The flow map for a single order (`Alfredo #702`), traced from raw materials (left) through to the sales order (right). It can't be built, and the panel on the right says why in plain language: the truffle it needs is stranded at another plant, and the box it needs is out-competed by 25 other work orders — each with the specific fix.*
 
 ---
 
