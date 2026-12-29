@@ -1,0 +1,8 @@
+# frobozz_brain_analytics — dependencies (all pure-Python / offline-friendly)
+networkx>=3.0
+python-louvain>=0.16     # imported as `community`
+numpy>=1.23
+scipy>=1.9
+# optional / later phases:
+# leidenalg                # alternative community solver (needs python-igraph)
+# matplotlib               # only if you want static plots; the HTML viewer needs nothing

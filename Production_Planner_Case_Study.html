@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Production Planner Case Study</title>
+<style>
+  :root{
+    --ink:#16202c; --ink2:#3f4e5e; --mut:#6a7888; --line:#d9e2ec;
+    --bg:#ffffff; --panel:#f6f9fc; --accent:#1f6feb; --accent2:#0f2742;
+    --green:#1f9d57; --amber:#d98b00; --red:#d64027;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",Helvetica,Arial,sans-serif;font-size:11.2px;line-height:1.55}
+  .wrap{max-width:860px;margin:0 auto;padding:28px 34px 40px}
+  h1{font-size:26px;line-height:1.15;margin:0 0 4px;color:var(--accent2);letter-spacing:-.01em}
+  h2{font-size:15px;margin:26px 0 8px;color:var(--accent2);border-bottom:2px solid var(--line);padding-bottom:4px}
+  h3{font-size:12px;margin:16px 0 5px;color:var(--accent2)}
+  p{margin:.5em 0}
+  .tag{font-size:13px;color:var(--ink2);margin:.2em 0 0;font-weight:600}
+  .byline{font-size:10.5px;color:var(--mut);margin:10px 0 0}
+  .lead{font-size:12.5px;color:var(--ink2);margin:14px 0 0}
+  .rule{height:3px;background:linear-gradient(90deg,var(--accent),#7fb0ff 60%,transparent);border:0;margin:14px 0 0;border-radius:2px}
+  table{border-collapse:collapse;width:100%;margin:.6em 0;font-size:10.8px}
+  th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+  th{background:var(--panel);color:var(--accent2);font-weight:700}
+  td b{color:var(--accent2)}
+  .callout{background:var(--panel);border-left:3px solid var(--accent);border-radius:0 6px 6px 0;
+    padding:9px 13px;margin:12px 0;font-size:10.8px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:.6em 0}
+  .card{border:1px solid var(--line);border-radius:7px;padding:9px 12px;background:#fff}
+  .card b{color:var(--accent2);font-size:11px}
+  .card .d{color:var(--ink2);font-size:10.4px;margin-top:2px}
+  .fig{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:10px 12px 6px;margin:14px 0}
+  .fig .cap{font-size:9.6px;color:var(--mut);text-align:center;margin-top:2px}
+  .foot{margin-top:26px;border-top:1px solid var(--line);padding-top:10px;font-size:9.6px;color:var(--mut)}
+  .pill{display:inline-block;border-radius:10px;padding:0 7px;font-size:9px;font-weight:700;color:#fff;vertical-align:middle}
+  @media (max-width:640px){ .grid{grid-template-columns:1fr} .wrap{padding:20px 16px 32px} }
+  @media print{ body{font-size:10.6px} .wrap{max-width:none;padding:0 6mm} h2{page-break-after:avoid} table,.fig,.card{page-break-inside:avoid} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>A Constraint-Aware Production Planner</h1>
+  <p class="tag">Deciding what a factory can actually make when demand outruns shared supply &mdash; and exactly what to do about each shortfall.</p>
+  <hr class="rule">
+  <p class="byline">Portfolio case study &middot; prepared by <b>Jay Clouse</b> &middot; 2026 &nbsp;|&nbsp; Identifiers, data and the optimization method are redacted or illustrative; this is a public, non-proprietary overview.</p>
+
+  <p class="lead">I designed and built a decision-support tool that answers a question manufacturers face every day and spreadsheets answer badly: <b>when there isn&rsquo;t enough of the shared ingredients to make everything that was ordered, what <em>can</em> we make, what is blocking each shortfall, and what single action fixes the most?</b></p>
+
+  <h2>The problem</h2>
+  <p>A food manufacturer runs hundreds of products that draw on the same pool of limited ingredients, made across several plants, with inventory that expires and purchase orders that arrive over time. In a shortage, a planner has to decide &mdash; quickly, by hand &mdash; which customer orders get the scarce material, which fall short, and what to do: buy more, move stock between sites, re-prioritize, or schedule a missing step. Standard material-planning (MRP) explodes demand as if the plant could make anything, and treats each product independently &mdash; so it never answers &ldquo;what can we actually build right now, and <em>why</em> not?&rdquo;</p>
+
+  <h2>What I built</h2>
+  <p>A planner that reads the current order book (customer orders, inventory, recipes, purchase orders, work orders) and computes, across a <b>90-day horizon</b>, a realistic, conserved production plan &mdash; then explains it. For every work order it reports how much is genuinely makeable; for every shortfall it names the real constraints, in priority order, each paired with the highest-leverage fix; and it puts a dollar figure on what the shortage is costing. A color-coded, interactive map lets a planner click a customer order and trace it down to the exact raw material holding it back.</p>
+
+  <table>
+  <tr><th style="width:30%">Capability</th><th>What it delivers</th></tr>
+  <tr><td><b>True feasibility</b></td><td>How much of each order can actually ship, time-phased over 90 days &mdash; honoring recipes, batch sizes, plant boundaries, lot expiration, and when supply really arrives.</td></tr>
+  <tr><td><b>Root-cause, in layers</b></td><td>The constraints behind each shortfall are rarely one thing. The tool lists them in priority order &mdash; fix the top one and the next is revealed &mdash; each with a specific lever: buy or expedite, transfer stock between sites, re-prioritize, schedule a missing step, or use fresher stock.</td></tr>
+  <tr><td><b>Value-based allocation</b></td><td>Steers scarce ingredients to the most valuable demand, quantifies revenue at risk, and ranks the shortages so the one dollar spent unlocks the most sales.</td></tr>
+  <tr><td><b>Stranded inventory</b></td><td>Flags stock sitting at a site a given order can&rsquo;t draw from &mdash; turning a &ldquo;buy more&rdquo; into a cheaper internal transfer.</td></tr>
+  <tr><td><b>What-if, re-solved</b></td><td>Test a change &mdash; cut an order, expedite a shipment, move stock, reschedule a run &mdash; and see the full downstream ripple before committing, computed by a real re-solve rather than a linear guess.</td></tr>
+  <tr><td><b>Interactive map</b></td><td>A browser view of the whole supply network, colored by health, drillable from a customer order to its binding ingredient, with the financial impact updating live.</td></tr>
+  </table>
+
+  <div class="fig">
+  <svg width="100%" viewBox="0 0 820 220" font-family="Segoe UI,Arial" font-size="11" role="img" aria-label="Illustrative supply map">
+    <defs>
+      <marker id="ar" markerWidth="8" markerHeight="8" refX="6.5" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#8aa0b6"/></marker>
+      <marker id="arp" markerWidth="8" markerHeight="8" refX="6.5" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#d64890"/></marker>
+    </defs>
+    <text x="70"  y="18" text-anchor="middle" fill="#6a7888" font-weight="700">Ingredients</text>
+    <text x="300" y="18" text-anchor="middle" fill="#6a7888" font-weight="700">Sub-assembly</text>
+    <text x="520" y="18" text-anchor="middle" fill="#6a7888" font-weight="700">Product</text>
+    <text x="740" y="18" text-anchor="middle" fill="#6a7888" font-weight="700">Customer order</text>
+    <!-- edges -->
+    <line x1="120" y1="58"  x2="250" y2="86"  stroke="#1f9d57" stroke-width="6" marker-end="url(#ar)"/>
+    <line x1="120" y1="150" x2="250" y2="104" stroke="#d64890" stroke-width="3" stroke-dasharray="5 3" marker-end="url(#arp)"/>
+    <line x1="350" y1="95"  x2="470" y2="95"  stroke="#d98b00" stroke-width="5" marker-end="url(#ar)"/>
+    <line x1="570" y1="95"  x2="690" y2="95"  stroke="#d98b00" stroke-width="5" marker-end="url(#ar)"/>
+    <line x1="120" y1="150" x2="690" y2="170" stroke="#1f9d57" stroke-width="4" marker-end="url(#ar)"/>
+    <!-- nodes -->
+    <g>
+      <rect x="20" y="44"  width="100" height="28" rx="6" fill="#1f9d57"/><text x="70" y="62" fill="#fff" text-anchor="middle" font-weight="700">Ingredient A</text>
+      <rect x="20" y="136" width="100" height="28" rx="6" fill="#d64027"/><text x="70" y="154" fill="#fff" text-anchor="middle" font-weight="700">Ingredient B</text>
+      <rect x="250" y="80" width="100" height="30" rx="6" fill="#d98b00"/><text x="300" y="95" fill="#fff" text-anchor="middle" font-weight="700">Filling</text><text x="300" y="106" fill="#fff" text-anchor="middle" font-size="8">partial</text>
+      <rect x="470" y="80" width="100" height="30" rx="6" fill="#d98b00"/><text x="520" y="95" fill="#fff" text-anchor="middle" font-weight="700">Product</text><text x="520" y="106" fill="#fff" text-anchor="middle" font-size="8">60% makeable</text>
+      <rect x="690" y="80" width="105" height="30" rx="6" fill="#d98b00"/><text x="742" y="95" fill="#fff" text-anchor="middle" font-weight="700">Order #1</text><text x="742" y="106" fill="#fff" text-anchor="middle" font-size="8">60% filled</text>
+      <rect x="690" y="156" width="105" height="30" rx="6" fill="#1f9d57"/><text x="742" y="171" fill="#fff" text-anchor="middle" font-weight="700">Order #2</text><text x="742" y="182" fill="#fff" text-anchor="middle" font-size="8">100% filled</text>
+    </g>
+    <!-- annotations -->
+    <text x="150" y="128" fill="#d64890" font-size="9" font-weight="700">Ingredient B is the binding constraint &mdash; out-competed by a higher-value order</text>
+    <text x="360" y="150" fill="#6a7888" font-size="9">line width = quantity &middot; colour = health (green ok, amber partial, red short)</text>
+  </svg>
+  <div class="cap">Illustrative only &mdash; a synthetic, anonymized example; no real products, customers, or quantities.</div>
+  </div>
+
+  <h2>Why it beats standard planning</h2>
+  <div class="grid">
+    <div class="card"><b>Classic MRP</b><div class="d">Explodes demand assuming the plant can make anything; treats each item on its own; no notion of which shortage matters most.</div></div>
+    <div class="card"><b>This planner</b><div class="d">Resolves competition for shared scarce ingredients; tells you what is actually makeable and why not; ranks the fixes by the revenue each unlocks.</div></div>
+  </div>
+  <p>In short, it converts a long, undifferentiated shortage list into a <b>prioritized, dollar-ranked action plan</b> &mdash; and lets a planner test the action before committing it in the system of record.</p>
+
+  <h2>Status &amp; impact &mdash; an honest note</h2>
+  <p>The system is <b>complete and working</b>: given the real order book and master data it produces full, conserved 90-day plans with the diagnostics and what-if tools described above, validated end-to-end on a realistic test dataset. It was <b>never adopted as the live production planner</b>, so its real-world savings were <b>never formally measured</b> &mdash; I make no claim to a specific dollar or time figure, because none was ever captured.</p>
+  <p>The reason is organizational, not technical: running it for real would mean <b>switching the plant off its established MRP process and re-pegging live production onto a new, unproven, solo-built tool</b> &mdash; a step that requires executive authority and an appetite for risk that such a tool is rarely given, and proving the savings would itself require that leap first. That is a common fate for ambitious internal tools; I think it is more useful to be straight about it than to invent a number.</p>
+  <p>What the tool <em>does</em> do is concrete and demonstrable:</p>
+  <ul>
+    <li><b>Names the cause of every shortfall</b> &mdash; the binding constraints in priority order, each with a specific lever &mdash; where a spreadsheet leaves a planner guessing.</li>
+    <li><b>Points to the highest-return action</b> &mdash; the expedite or transfer that unlocks the most sales &mdash; rather than whichever shortage is loudest.</li>
+    <li><b>Separates &ldquo;missing&rdquo; from &ldquo;stranded&rdquo;</b> &mdash; stock sitting at the wrong site is flagged as a transfer, not a purchase.</li>
+    <li><b>Lets a decision be tested before it is taken</b> &mdash; every what-if is a real re-solve, so the ripple is visible up front.</li>
+  </ul>
+
+  <h2>How I would prove it &mdash; a proposed trial</h2>
+  <p>Since the savings were never measured, here is the experiment I would run to measure them honestly &mdash; designed to be low-risk, seasonally fair, and hard to fool:</p>
+  <ul>
+    <li><b>Limited, reversible scope.</b> Run the tool for a single <b>division</b> (or a defined sample of products) over one 90-day period &mdash; not the whole plant &mdash; so the trial is contained and can be rolled back.</li>
+    <li><b>Season-matched baselines.</b> Build the comparison from that division&rsquo;s historical 90-day periods, including the <b>same seasonal window across several prior years</b>, so the trial is judged against like-for-like demand rather than an arbitrary quarter.</li>
+    <li><b>A metric chosen in advance.</b> Fix the success measure up front &mdash; <b>order fill rate</b>, <b>value fill</b> (fill weighted by revenue), or <b>profit margin</b> &mdash; and test the trial period against the seasonal baseline with a <b>t-test</b> for significance.</li>
+    <li><b>A control group, before and after.</b> Compare the <b>tool-run sample</b> against the <b>rest of the plant</b> (still on the existing process), both <em>before</em> and <em>during</em> the trial &mdash; a difference-in-differences read. If the sample&rsquo;s fill improves while the non-sample&rsquo;s does not, the gain is the tool&rsquo;s, not a plant-wide good season.</li>
+  </ul>
+  <p class="callout">The design deliberately separates the tool&rsquo;s effect from seasonality and from plant-wide swings, and keeps the commitment small and reversible &mdash; the kind of contained, measured trial that could earn the trust a full switch-over would require.</p>
+
+  <h2>How it is built</h2>
+  <p>The tool has four parts: a <b>data layer</b> that integrates with the company&rsquo;s ERP (JD&nbsp;Edwards) to read the live order book and master data; a custom <b>optimization engine</b> that turns it into a time-phased, conserved production plan; a lightweight <b>service</b> that answers questions about the plan; and an <b>interactive visualization</b> in the browser. It is packaged as a single application a planner can run without any technical setup.</p>
+  <p class="callout">The <b>optimization method itself is the proprietary core</b> of this work and is intentionally not described here. What is shown above is the <em>problem it solves</em>, the <em>decisions it supports</em>, and the <em>value it delivers</em> &mdash; not the recipe.</p>
+
+  <h2>How I work &mdash; and what this demonstrates</h2>
+  <p>If I claim expertise at anything, it is <b>systems thinking, troubleshooting, and solving problems by what actually works &mdash; not by what the instruction book claims.</b> This project is a direct instance of that: standard planning follows the textbook and assumes the plant can make anything; I rebuilt it around what the plant actually experiences under real, shared-supply constraints. The specific skills below are the evidence, not the identity.</p>
+  <div class="grid">
+    <div class="card"><b>Systems thinking</b><div class="d">Modeling a whole plant as one connected, time-phased flow &mdash; recipes, inventory, sites, timing and competing demand &mdash; and reasoning about how a change in one place ripples through everything else.</div></div>
+    <div class="card"><b>Troubleshooting &amp; empirical rigor</b><div class="d">Diagnosing <em>why</em> the standard approach fails in practice, then building and testing what holds up against reality &mdash; keeping what works and discarding what only works on paper.</div></div>
+    <div class="card"><b>Applied optimization</b><div class="d">Framing and solving a large constrained allocation problem with competing demands &mdash; learning exactly the mathematics a problem requires and making it work in a live system.</div></div>
+    <div class="card"><b>Full-stack, end-to-end delivery</b><div class="d">Sole ownership of the whole stack: data ingestion from an enterprise ERP, the engine, a service layer, an interactive UI, and a packaged one-click app for non-technical users.</div></div>
+  </div>
+
+  <div class="foot">
+    This document is a public overview of a personal project. All product, customer, plant and supplier identifiers have been removed; any figures and the supply map are synthetic and illustrative; and the optimization method is omitted to protect intellectual property. It is safe to share and contains nothing proprietary.
+  </div>
+
+</div>
+</body>
+</html>

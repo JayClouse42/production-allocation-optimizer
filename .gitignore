@@ -1,0 +1,37 @@
+# ── Python ──────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# ── PyInstaller build artifacts (regenerable) ───────────
+build/
+dist/
+*.manifest
+
+# ── Generated run outputs & caches (not source) ─────────
+OP output/
+offline_data.xlsx
+*.pkl
+dough_ml.json
+grbp.json
+*.log
+
+# ── Large binary datasets (generate locally; not versioned) ──
+data/
+data_demo/*.json
+
+# ── Local secrets / per-user panel config (never commit) ─
+frobozz_panel_secret.json
+frobozz_panel_defaults.json
+
+# ── Headless-render browser profiles / editor & OS cruft ─
+edge_report_prof/
+.vs/
+.idea/
+.vscode/
+*.bak
+desktop.ini
+.DS_Store

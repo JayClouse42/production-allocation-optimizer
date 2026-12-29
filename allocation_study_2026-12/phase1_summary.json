@@ -1,0 +1,25 @@
+{
+ "n_full": 115,
+ "mrp_loss": 8,
+ "rescue": 7,
+ "by_method": [
+  {
+   "method": "fill_rate",
+   "margin_capture": 0.3674182549023966,
+   "abandon_rate": 0.06126780082662435,
+   "n": 115
+  },
+  {
+   "method": "mrp_fcfs",
+   "margin_capture": 0.3143628388980108,
+   "abandon_rate": 0.10922794312819889,
+   "n": 115
+  },
+  {
+   "method": "profit_minded",
+   "margin_capture": 0.3683847619251212,
+   "abandon_rate": 0.06129368074380862,
+   "n": 115
+  }
+ ]
+}

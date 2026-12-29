@@ -1,0 +1,178 @@
+{
+ "n_full": 180,
+ "naive_loss": 8,
+ "rescue": 3,
+ "rescue_ex": [
+  [
+   "Q0019",
+   0.59,
+   -5278,
+   7928
+  ],
+  [
+   "Q0091",
+   0.39,
+   -8869,
+   21318
+  ],
+  [
+   "Q0116",
+   0.37,
+   -6850,
+   28504
+  ]
+ ],
+ "mean_by_method": [
+  {
+   "method": "fill_rate",
+   "margin_capture": 0.38598,
+   "abandon_rate": 0.04914,
+   "fill_frac": 0.82132
+  },
+  {
+   "method": "mrp_fcfs",
+   "margin_capture": 0.34975,
+   "abandon_rate": 0.07963,
+   "fill_frac": 0.78416
+  },
+  {
+   "method": "mrp_prop",
+   "margin_capture": 0.35134,
+   "abandon_rate": 0.07459,
+   "fill_frac": 0.78779
+  },
+  {
+   "method": "mrp_value_mar",
+   "margin_capture": 0.34917,
+   "abandon_rate": 0.08562,
+   "fill_frac": 0.78121
+  },
+  {
+   "method": "mrp_value_rev",
+   "margin_capture": 0.34765,
+   "abandon_rate": 0.08638,
+   "fill_frac": 0.77987
+  },
+  {
+   "method": "profit_minded",
+   "margin_capture": 0.38602,
+   "abandon_rate": 0.0484,
+   "fill_frac": 0.8201
+  }
+ ],
+ "dose_response": [
+  {
+   "scar_bin": "0.3-0.5",
+   "fill_rate": 0.34016,
+   "mrp_fcfs": 0.22588,
+   "mrp_prop": 0.22272,
+   "mrp_value_mar": 0.2164,
+   "mrp_value_rev": 0.20988,
+   "profit_minded": 0.33944
+  },
+  {
+   "scar_bin": "0.5-0.7",
+   "fill_rate": 0.34104,
+   "mrp_fcfs": 0.29404,
+   "mrp_prop": 0.29984,
+   "mrp_value_mar": 0.29952,
+   "mrp_value_rev": 0.29724,
+   "profit_minded": 0.34192
+  },
+  {
+   "scar_bin": "0.7-0.9",
+   "fill_rate": 0.42759,
+   "mrp_fcfs": 0.39667,
+   "mrp_prop": 0.40005,
+   "mrp_value_mar": 0.39774,
+   "mrp_value_rev": 0.39772,
+   "profit_minded": 0.4273
+  },
+  {
+   "scar_bin": "0.9-1.1",
+   "fill_rate": 0.40177,
+   "mrp_fcfs": 0.39385,
+   "mrp_prop": 0.39415,
+   "mrp_value_mar": 0.39337,
+   "mrp_value_rev": 0.39298,
+   "profit_minded": 0.40206
+  },
+  {
+   "scar_bin": "1.1-1.3",
+   "fill_rate": 0.39454,
+   "mrp_fcfs": 0.39206,
+   "mrp_prop": 0.39258,
+   "mrp_value_mar": 0.39072,
+   "mrp_value_rev": 0.39072,
+   "profit_minded": 0.39454
+  }
+ ],
+ "curve": {
+  "scar_mid": [
+   0.4,
+   0.6,
+   0.8,
+   1.0,
+   1.2
+  ],
+  "by_method": {
+   "mrp_fcfs": [
+    0.2259,
+    0.294,
+    0.3967,
+    0.3939,
+    0.3921
+   ],
+   "mrp_prop": [
+    0.2227,
+    0.2998,
+    0.4,
+    0.3942,
+    0.3926
+   ],
+   "mrp_value_rev": [
+    0.2099,
+    0.2972,
+    0.3977,
+    0.393,
+    0.3907
+   ],
+   "mrp_value_mar": [
+    0.2164,
+    0.2995,
+    0.3977,
+    0.3934,
+    0.3907
+   ],
+   "fill_rate": [
+    0.3402,
+    0.341,
+    0.4276,
+    0.4018,
+    0.3945
+   ],
+   "profit_minded": [
+    0.3394,
+    0.3419,
+    0.4273,
+    0.4021,
+    0.3945
+   ]
+  },
+  "advantage": [
+   0.1088,
+   0.0337,
+   0.0257,
+   0.0073,
+   0.0017
+  ],
+  "n_per_bin": [
+   28,
+   33,
+   45,
+   36,
+   38
+  ]
+ },
+ "anova": "                                                           Coef. Std.Err.       z  P>|z|  [0.025  0.975]\nIntercept                                                  0.344    0.012  29.360  0.000   0.321   0.367\nC(method, Treatment('mrp_fcfs'))[T.fill_rate]              0.040    0.005   8.540  0.000   0.031   0.049\nC(method, Treatment('mrp_fcfs'))[T.mrp_prop]               0.002    0.005   0.335  0.738  -0.008   0.011\nC(method, Treatment('mrp_fcfs'))[T.mrp_value_mar]         -0.001    0.005  -0.157  0.875  -0.010   0.008\nC(method, Treatment('mrp_fcfs'))[T.mrp_value_rev]         -0.002    0.005  -0.528  0.598  -0.012   0.007\nC(method, Treatment('mrp_fcfs'))[T.profit_minded]          0.040    0.005   8.544  0.000   0.031   0.049\nscar_c                                                     0.190    0.041   4.599  0.000   0.109   0.272\nC(method, Treatment('mrp_fcfs'))[T.fill_rate]:scar_c      -0.112    0.016  -6.879  0.000  -0.145  -0.080\nC(method, Treatment('mrp_fcfs'))[T.mrp_prop]:scar_c        0.001    0.016   0.076  0.939  -0.031   0.033\nC(method, Treatment('mrp_fcfs'))[T.mrp_value_mar]:scar_c   0.005    0.016   0.302  0.763  -0.027   0.037\nC(method, Treatment('mrp_fcfs'))[T.mrp_value_rev]:scar_c   0.012    0.016   0.714  0.475  -0.020   0.044\nC(method, Treatment('mrp_fcfs'))[T.profit_minded]:scar_c  -0.112    0.016  -6.853  0.000  -0.144  -0.080\ndisp_c                                                     0.024    0.034   0.701  0.483  -0.043   0.092\nGroup Var                                                  0.023    0.060                               "
+}

@@ -1,0 +1,30 @@
+# Extra "always-available" inputs for brain-analytics ONLY.
+#
+# The OP's own always_available list (durum / flour blends) is excluded AUTOMATICALLY.
+# Add here any commodity / effectively-unlimited input that should NOT count as a
+# scarcity bottleneck, so it stops dominating the competition graph as a fake hub.
+#
+# Editing this file changes ONLY the analytics — it never touches Frobozz OP or its config.
+#
+# Format: one entry per line. A line excludes a RAW supplier if it either
+#   * exactly equals the supplier's item code (e.g. 8410100001  -> most precise), OR
+#   * matches the START of the supplier's name at a word boundary (e.g. SALT matches
+#     "SALT NO ADDS" but NOT "SALTED PB", "SEA SALT", "DR/SALT", or a "LABEL ..." pack).
+# Only RAW / supply pools are ever excluded — never a product/work order.
+# Text after '#' is a comment.
+
+WATER
+SALT
+
+# NEVER treat a MADE mixture as always-available, even if it prefix-matches above.
+# A "SALT FLOUR" (or any FLOUR blend) needs a work order to produce, so it is only
+# available in the qty and at the times its WOs complete — a real constraint, not a
+# bulk commodity. Prefix a keyword with ! to protect anything whose name contains it.
+!FLOUR
+
+# --- do NOT exclude PACKAGING (liners, film, cartons, sacks). ---
+#     You genuinely run out of it, so it is a REAL bottleneck and must stay in the
+#     competition graph. Leaving it out on purpose.
+#
+# Other bulk commodities you *might* treat as unlimited (uncomment ONLY if truly so):
+# RELEASE AGENT
