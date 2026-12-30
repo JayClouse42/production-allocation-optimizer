@@ -2,9 +2,9 @@
 
 **A factory gets more orders than it has materials to build. Which orders do you fill — and how do you justify the ones you cut?** This is a planning engine that answers both: it steers scarce materials to the most important demand, and — the part that actually matters on a plant floor — it explains *why* every shortfall happens and the single best thing to do about it, in plain English.
 
-[![Demo: a plant that is 85% filled; clicking a short order reveals its plain-English root cause; asking "what can I cut?" prices every option and shows where the freed material flows across the whole plan](docs/demo.gif)](docs/demo.mp4)
+https://github.com/user-attachments/assets/5147d617-3061-41cc-aabd-f444f2529071
 
-**▶ [Watch the walkthrough with pause / rewind controls](docs/demo.mp4)** &nbsp;·&nbsp; *(or just click the preview above)*
+*▶ The walkthrough plays right here with pause / rewind / fullscreen controls (click play). Not loading? [Download the MP4](docs/demo.mp4) · [animated preview](docs/demo.gif).*
 
 *A short tour: the plant is 85% filled with $247K of orders short → click a short order and the panel explains the cause in plain words (starved of an ingredient; a component out-competed by other orders) → ask "what can I cut?" and every option is priced by a real re-solve → open the full cascade to see the true cost of a rescue and exactly where every freed component flows across the whole plan. Everything here runs on synthetic data, live as of the day it was generated.*
 
