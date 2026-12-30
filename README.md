@@ -2,9 +2,11 @@
 
 **A factory gets more orders than it has materials to build. Which orders do you fill — and how do you justify the ones you cut?** This is a planning engine that answers both: it steers scarce materials to the most important demand, and — the part that actually matters on a plant floor — it explains *why* every shortfall happens and the single best thing to do about it, in plain English.
 
-![Demo: a plant that is 85% filled; clicking a short order reveals its plain-English root cause; applying a fix re-solves the whole plan from 0% to 100%](docs/demo.gif)
+[![Demo: a plant that is 85% filled; clicking a short order reveals its plain-English root cause; asking "what can I cut?" prices every option and shows where the freed material flows across the whole plan](docs/demo.gif)](docs/demo.mp4)
 
-*A short tour: the plant is 85% filled with $247K of orders short → click a shortfall and the panel explains the cause in plain words (an ingredient stranded at another plant; a box out-competed by 25 other orders) → test the fix and the whole plan re-solves, taking that order from 0% to 100% and showing the honest before/after dollars. Everything here runs on synthetic data, live as of the day it was generated.*
+**▶ [Watch the walkthrough with pause / rewind controls](docs/demo.mp4)** &nbsp;·&nbsp; *(or just click the preview above)*
+
+*A short tour: the plant is 85% filled with $247K of orders short → click a short order and the panel explains the cause in plain words (starved of an ingredient; a component out-competed by other orders) → ask "what can I cut?" and every option is priced by a real re-solve → open the full cascade to see the true cost of a rescue and exactly where every freed component flows across the whole plan. Everything here runs on synthetic data, live as of the day it was generated.*
 
 ---
 
@@ -109,7 +111,9 @@ Python (pandas, NumPy, SciPy, NetworkX), a Flask service layer, and an HTML/Java
 
 ## Status — an honest note
 
-This is a personal project and a working proof of concept, validated on synthetic data that mirrors real manufacturing structure. It has **not** been run as the system of record in live production — doing so would mean a controlled trial against the existing planning process, which the case study lays out. The claims here are about **design and capability**, not measured deployment savings.
+I built this between **November 2025 and July 2026**, developing and validating it against **live production data** at the manufacturer where I worked. After I was laid off in July 2026, I kept iterating against an **anonymized snapshot of the last real run**, and switched to the built-in **synthetic data generator** only once that snapshot had drifted too far from current conditions to stay meaningful — which is what this public repo ships with.
+
+So the engine has been exercised against real manufacturing data throughout its development. What it has **not** had is a controlled trial as the official system of record against the existing planning process — that comparison is what the case study lays out. The claims here are about **design and capability validated on real data and structure**, not audited, before-and-after deployment savings.
 
 ## License
 
