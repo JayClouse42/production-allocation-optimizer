@@ -40,6 +40,16 @@ That's the whole pitch: a plan a planner will actually trust, because every numb
 - **What-if analysis.** Re-solves the full plan under changes — expedite a PO, move a work order, transfer stock between plants — and shows the honest downstream effect, including what a cut really costs in lost vs. gained orders.
 - **Interactive supply-chain graph.** A visual map of the production network where feasibility, bottlenecks, and competing demands are visible at a glance.
 
+## Under the hood — in plain terms
+
+Three ideas do the heavy lifting, and each is a real, named method, not a black box:
+
+- **It weighs many ways to split shared ingredients at once**, instead of first-come-first-served that lets one product hoard a material and starve the rest. *(A QUBO annealing search.)*
+- **It puts a live "price" on every material** — higher when it's scarcer and when the orders competing for it are more valuable — and lets those prices settle into balance. It's the same idea that sets electricity prices across a power grid. *(Augmented-Lagrangian shadow pricing.)*
+- **It respects time** — each order's weight depends on how soon it's due, day by day, not lumped together. *(A Pontryagin costate, from optimal-control theory.)*
+
+None of this is hand-waving: it's benchmarked against ordinary MRP across hundreds of simulated plants, and the edge shows up exactly when materials get tight — which is the study below.
+
 ## Does it actually beat plain MRP? (a validation study)
 
 Included in [`allocation_study_2026-12/`](allocation_study_2026-12/) is a Monte-Carlo study — hundreds of randomized synthetic plants — that benchmarks this optimizer against four naive MRP allocation rules (first-come, fair-share, and value-weighted by revenue and by margin). The short version: the optimizer's advantage is **real but conditional on scarcity** — when materials are ample, allocation policy barely matters; as supply tightens, the optimizer pulls away and converts money-losing schedules into solvent ones. The full write-up with charts is [`Frobozz_Allocation_Study.pdf`](allocation_study_2026-12/Frobozz_Allocation_Study.pdf).
@@ -68,8 +78,8 @@ Reads demand (firm orders, safety stock, forecast), supply (on-hand inventory by
 ### 2. Solver — three stages
 A multi-stage optimizer, deliberately layered so a global view informs a locally feasible result:
 
-- **Warm start (combinatorial).** A global, annealing-style search over the allocation space finds a *balanced* starting point. It matters because a naive greedy start produces lopsided solutions — one product hoards a shared ingredient and starves the others. The warm start keeps every work order in contention before the fine-tuning begins.
-- **Shadow pricing (Lagrangian).** An augmented-Lagrangian stage treats each supply/demand balance as a priced constraint and iterates the multipliers to a consistent equilibrium. Those multipliers behave as **marginal prices** — the same mathematical object as the locational marginal prices that clear electricity markets — so every unit of every component is valued by both *how scarce it is* and *how much the demand it serves is worth*. Demand priority (firm orders → safety stock → forecast) enters here as a tunable pressure, not a hard gate.
+- **Warm start — a QUBO-annealing search (combinatorial).** A global, simulated-annealing search over a **QUBO** (quadratic unconstrained binary optimization) encoding of the allocation space finds a *balanced* starting point. It matters because a naive greedy start produces lopsided solutions — one product hoards a shared ingredient and starves the others. The warm start keeps every work order in contention before the fine-tuning begins.
+- **Shadow pricing (Lagrangian).** An augmented-Lagrangian stage treats each supply/demand balance as a priced constraint and iterates the multipliers to a consistent equilibrium. Those multipliers behave as **marginal prices** — the same mathematical object as the locational marginal prices that clear electricity markets — so every unit of every component is valued by both *how scarce it is* and *how much the demand it serves is worth*. Demand priority (firm orders → safety stock → forecast) enters here as a tunable pressure, not a hard gate — and it is **time-phased by a Pontryagin costate** (a daily adjoint step on the multipliers), so each order's pull is valued earliest-due-first across its work orders rather than lumped in time.
 - **Settlement.** A final pass turns those prices into an executable plan via whole-batch apportionment (largest-remainder, so scarce shared supply is split fairly without fractional batches), first-expiry-first-out consumption, and strict conservation: material is never created or lost across the network (Kirchhoff), and a work order's output is capped by its scarcest input (the minimum-constraint, or Liebig, rule). Production is distributed across each work order's time window rather than treated as instantaneous — and an input that lands mid-window only enables the days *after* it arrives.
 
 ### 3. Diagnostic layer
